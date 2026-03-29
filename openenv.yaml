@@ -1,0 +1,66 @@
+name: healthcare-triage-env
+version: "1.0.0"
+description: >
+  AI-powered hospital triage assistant simulating an accessible kiosk (inspired
+  by McDonald's self-service terminals) for patients who may be illiterate.
+  Supports voice-guidance mode, age-based risk adjustment, and multi-language context.
+
+author: Suma Sunar
+tags:
+  - healthcare
+  - triage
+  - accessibility
+  - real-world
+
+entry_point: env.environment:HealthcareTriageEnv
+
+observation_space:
+  type: Observation
+  fields:
+    patient: Patient
+    symptom_menu: "List[str]"
+    history: "List[str]"
+    step_count: int
+
+action_space:
+  type: Action
+  fields:
+    triage_level: "str | None   # low | medium | high | critical"
+    emergency: "bool | None"
+    doctor_type: "str | None    # general | cardiologist | pediatrician | neurologist"
+    schedule_time: "str | None  # immediate | today | this_week"
+    voice_response: "str | None # spoken reply for accessibility mode"
+
+reward:
+  type: Reward
+  range: [-1.0, 1.0]
+  shaped: true
+  notes: >
+    Partial rewards for each correct sub-decision.
+    Heavy penalty (-0.5) for missing a real emergency.
+    Penalty for under-triaging elderly/child patients.
+    Bonus for voice response when patient is in accessibility mode.
+
+tasks:
+  - name: easy
+    title: Symptom Classification
+    difficulty: easy
+    grader: grade_easy
+    description: Assign correct triage level from simple symptoms.
+
+  - name: medium
+    title: Priority Scoring & Doctor Recommendation
+    difficulty: medium
+    grader: grade_medium
+    description: Correct triage + right doctor type + age-risk handling.
+
+  - name: hard
+    title: Emergency Detection + Accessibility Response
+    difficulty: hard
+    grader: grade_hard
+    description: Detect emergencies, handle voice mode, manage elderly risk.
+
+episode:
+  type: single_step
+  max_steps: 1
+  reset_on_done: true
